@@ -439,6 +439,26 @@ async def test_empty_answer_keeps_earlier_prices(hass, freezer):
 
 
 @pytest.mark.asyncio
+async def test_no_fetch_once_today_and_tomorrow_are_complete(hass, freezer):
+    freezer.move_to(_utc(2026, 12, 11, 15).isoformat())
+    client = _client(NpsError("must not be called"))
+    coord = PriceCoordinator(hass, client, OPTIONS, "Home")
+    held = PriceData(
+        spot=hourly_means(_three_days(15)),
+        quarters=_three_days(15),
+        fetched_at=datetime.now(tz=UTC),
+    )
+    coord.data = held
+    assert await coord._async_update_data() is held
+    client.async_get_prices.assert_not_awaited()
+    # After midnight tomorrow is missing again, so it fetches.
+    freezer.move_to(_utc(2026, 12, 12, 0).isoformat())
+    client.async_get_prices = AsyncMock(return_value={})
+    await coord._async_update_data()
+    client.async_get_prices.assert_awaited_once()
+
+
+@pytest.mark.asyncio
 async def test_partial_answer_is_merged_into_earlier_prices(hass, freezer):
     freezer.move_to(_utc(2026, 12, 11, 15).isoformat())
     earlier = {t: p for t, p in _three_days(15).items() if t < _utc(2026, 12, 12, 0)}

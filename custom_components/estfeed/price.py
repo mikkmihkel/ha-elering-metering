@@ -159,6 +159,8 @@ def current_slot(now: datetime, interval: int = 60) -> datetime:
 class PriceCoordinator(DataUpdateCoordinator[PriceData]):
     """Fetches today's and tomorrow's Elering spot prices every 15 minutes.
 
+    Once tomorrow's prices are complete it stops asking until the day changes.
+
     Uses its own price client, so it never shares a cache with the cost
     statistics. A failed fetch keeps the last good data: day-ahead prices do
     not change once published.
@@ -185,6 +187,13 @@ class PriceCoordinator(DataUpdateCoordinator[PriceData]):
         # Yesterday too: until tomorrow is complete, `prices` is yesterday + today.
         start, _ = local_day_bounds(-1, now)
         _, end = local_day_bounds(1, now)
+        # Day-ahead prices do not change once published: with every quarter of
+        # today and tomorrow in hand there is nothing new to fetch until midnight.
+        if self.data is not None:
+            today_start, _ = local_day_bounds(0, now)
+            held = sum(1 for q in self.data.quarters if today_start <= q < end)
+            if held == day_slots(0, now, 15) + day_slots(1, now, 15):
+                return self.data
         # Start from an empty client cache so every quarter is read again; the
         # client's own hourly means are not used (see hourly_means).
         self._client.clear_cache()

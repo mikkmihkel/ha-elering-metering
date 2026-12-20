@@ -192,7 +192,7 @@ The period sensors keep the last 62 days of readings in memory. Cumulative basel
 
 ### Electricity price
 
-Each installation also gets an *Home electricity price* device with two sensors, from Elering's Nord Pool EE day-ahead prices (no API key, updated every 15 minutes):
+Each installation also gets an *Home electricity price* device with two sensors, from Elering's Nord Pool EE day-ahead prices (no API key, checked every 15 minutes until tomorrow's prices are in):
 
 | Entity | Description |
 | --- | --- |
@@ -380,7 +380,7 @@ Tariifi muutmisel arvutatakse kulu ümber alates esimesest päevast, mille hind 
 
 ### Elektri hind
 
-Seade *Home electricity price* annab kaks andurit Eleringi Nord Pooli Eesti päev-ette hindadest (API-võtit pole vaja, uueneb iga 15 minuti järel): *Spot price* on käesoleva tunni börsihind ilma käibemaksuta, *Price* on hind kWh kohta koos käibemaksuga sinu müüja- ja võrgutariifide järgi (kuutasud pole sees). Atribuutides `prices_today`, `prices_tomorrow` ja `prices` on tunnihinnad samas vormingus kui ENTSO-e integratsioonil.
+Seade *Home electricity price* annab kaks andurit Eleringi Nord Pooli Eesti päev-ette hindadest (API-võtit pole vaja, kontrollitakse iga 15 minuti järel, kuni homsed hinnad on käes): *Spot price* on käesoleva tunni börsihind ilma käibemaksuta, *Price* on hind kWh kohta koos käibemaksuga sinu müüja- ja võrgutariifide järgi (kuutasud pole sees). Atribuutides `prices_today`, `prices_tomorrow` ja `prices` on tunnihinnad samas vormingus kui ENTSO-e integratsioonil.
 
 ### Probleemid
 
