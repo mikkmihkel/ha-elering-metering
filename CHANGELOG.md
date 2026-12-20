@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- **Electricity price sensors:** *Spot price* (Nord Pool EE, excl. VAT) and *Price* (per kWh incl. VAT under the configured supplier and network tariffs), each with `prices_today`, `prices_tomorrow` and `prices` hourly lists in the ENTSO-e integration's format. From Elering's public price API, every 15 minutes, independent of the metering data; a failed fetch keeps the last prices. A **Price sensor interval** option (60 or 15 minutes) sets the state and list interval, and `prices` follows the ENTSO-e rule (today + tomorrow once tomorrow is complete, else yesterday + today).
+
 ### Fixed
 
 - **15-minute data resolution did not work.** Estfeed rejects the resolution value `fifteen_min` with `400 No enum constant ...MeteringResolutionDto.FIFTEEN_MIN`, so with 15-minute data every import, backfill and cost rebuild failed. The integration now sends `fifteen_minutes`, which Estfeed accepts. Saved settings keep working unchanged. Reported in [tehisain/ha-estfeed#8](https://github.com/tehisain/ha-estfeed/issues/8).
