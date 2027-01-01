@@ -233,6 +233,10 @@ class EstfeedClient:
                         # status-based error mapping in _request_json still
                         # produces a typed Estfeed exception.
                         payload = body.decode(errors="replace")
+                    if payload is None and resp.status in (401, 403):
+                        # Elering refuses tokens with an empty body and puts
+                        # the reason in this header instead.
+                        payload = resp.headers.get("WWW-Authenticate", "no error details")
                     return resp.status, payload
             finally:
                 self._last_request_at = time.monotonic()

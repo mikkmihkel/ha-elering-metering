@@ -567,7 +567,7 @@ async def test_user_step_recognises_datahub_technical_user(hass, caplog):
             },
         )
     assert result2["errors"] == {"base": "datahub_key"}
-    assert "kliendiportaal.elering.ee" in caplog.text
+    assert "https://estfeed.elering.ee/" in caplog.text
     assert "csec" not in caplog.text
 
 

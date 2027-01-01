@@ -35,9 +35,9 @@ Imports your **metered electricity and gas consumption** from Elering Estfeed, E
 ## Requirements
 
 - Home Assistant 2024.12 or newer, with the recorder enabled (the default).
-- An API key (client ID and client secret) from the **[e-Elering customer portal](https://kliendiportaal.elering.ee/)**. Log in, create an API key and copy both values right away.
+- An API key (client ID and client secret) from the **[e-Elering customer portal](https://estfeed.elering.ee/)**. Log in, open **Konto ja seaded → API võtme loomine** (account settings → create API key) and copy both values right away: the secret is shown only once. Keys expire after the period you choose, at most 3 years.
 
-> Use the **customer portal**. A *technical user* from the Estfeed Datahub portal (`estfeed.elering.ee`) also has a client ID and secret, but it cannot read your meter data. Setup detects this and tells you.
+> Use the **customer portal**. A *technical user* from the separate Estfeed Datahub portal (`datahub.elering.ee`) also has a client ID and secret, but it cannot read your meter data. Setup detects this and tells you.
 
 ## Installation
 
@@ -300,9 +300,9 @@ Report vulnerabilities privately, see [SECURITY.md](SECURITY.md).
 
 | Symptom | What to do |
 | --- | --- |
-| *Elering's login service rejected this client ID and secret* | Create the key in the [e-Elering customer portal](https://kliendiportaal.elering.ee/). Copy both values again and check they are not swapped. The log line `Estfeed credential check failed` shows Elering's reason. |
+| *Elering's login service rejected this client ID and secret* | Create the key in the [e-Elering customer portal](https://estfeed.elering.ee/). Copy both values again and check they are not swapped. The log line `Estfeed credential check failed` shows Elering's reason. |
 | *These are Estfeed Datahub technical-user credentials* | Create an API key in the e-Elering customer portal instead. |
-| *Elering accepted the API key but refused access* | Check the key is active and linked to your metering points in the customer portal. |
+| *Elering accepted the API key but refused access* | Check the key has not expired and is linked to your metering points in the customer portal. The log line `Estfeed API refused the API key` shows Elering's reason. |
 | Sensors are *unavailable* after setup | Wait for the history import. The first readings can take a few minutes. |
 | *Data fresh* is off | No new readings for over 30 hours, usually a delay at the network operator. |
 | Supplier or network tariffs are not saved | The form shows the error, for example a missing `from` or two price modes in one period. Check the YAML indentation against the examples. |
@@ -317,9 +317,9 @@ Integratsioon toob Elering Estfeedist Home Assistanti sinu **elektri- ja gaasiar
 ### Vajalik
 
 - Home Assistant 2024.12 või uuem.
-- API-võti (client ID ja client secret) **[e-Eleringi kliendiportaalist](https://kliendiportaal.elering.ee/)**. Logi sisse, loo API-võti ja kopeeri mõlemad väärtused kohe.
+- API-võti (client ID ja client secret) **[e-Eleringi kliendiportaalist](https://estfeed.elering.ee/)**. Logi sisse, vali **Konto ja seaded → API võtme loomine** ja kopeeri mõlemad väärtused kohe, sest salajast võtit näidatakse ainult üks kord. Võti kehtib valitud aja, kõige rohkem 3 aastat.
 
-Estfeedi andmevahetusplatvormi (`estfeed.elering.ee`) *tehniline kasutaja* siin ei tööta. Seadistus annab sellest teada.
+Eraldi Estfeedi andmelao portaali (`datahub.elering.ee`) *tehniline kasutaja* siin ei tööta. Seadistus annab sellest teada.
 
 ### Paigaldamine
 
