@@ -231,6 +231,37 @@ async def test_401_raises_auth_error(client):
             await client._request_json("GET", "/api/public/v1/x")
 
 
+@pytest.mark.parametrize(
+    ("headers", "expected"),
+    [
+        (
+            {"WWW-Authenticate": 'Bearer error="invalid_token", error_description="Jwt expired"'},
+            "Jwt expired",
+        ),
+        ({}, "401: no error details"),
+    ],
+)
+async def test_401_with_empty_body_reports_header_reason(client, headers, expected):
+    """Elering sends no body with a 401; the reason is in WWW-Authenticate."""
+    with aioresponses() as mocked:
+        mocked.post(
+            KEYCLOAK_TOKEN_URL,
+            payload={
+                "access_token": "secret-token",
+                "expires_in": 300,
+                "token_type": "Bearer",
+                "scope": "read:metering-data profile",
+            },
+        )
+        mocked.get(
+            "https://estfeed.elering.ee/api/public/v1/x", status=401, body="", headers=headers
+        )
+        with pytest.raises(EstfeedAuthError, match=expected) as err:
+            await client._request_json("GET", "/api/public/v1/x")
+    assert "token scope: read:metering-data profile" in str(err.value)
+    assert "secret-token" not in str(err.value)
+
+
 async def test_429_raises_rate_limit(client):
     with aioresponses() as mocked:
         mocked.post(

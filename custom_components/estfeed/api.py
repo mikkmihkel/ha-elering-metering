@@ -178,6 +178,7 @@ class EstfeedClient:
         self._client_secret = client_secret
         self._token: str | None = None
         self._token_expires_at: float = 0.0  # monotonic
+        self._token_scope = "unknown"
         self._token_lock = asyncio.Lock()
         self._rate_lock = asyncio.Lock()
         self._last_request_at: float = 0.0
@@ -233,6 +234,10 @@ class EstfeedClient:
                         # status-based error mapping in _request_json still
                         # produces a typed Estfeed exception.
                         payload = body.decode(errors="replace")
+                    if payload is None and resp.status in (401, 403):
+                        # Elering refuses tokens with an empty body and puts
+                        # the reason in this header instead.
+                        payload = resp.headers.get("WWW-Authenticate", "no error details")
                     return resp.status, payload
             finally:
                 self._last_request_at = time.monotonic()
@@ -254,7 +259,8 @@ class EstfeedClient:
             return payload
         detail = f"{status}: {error_detail(payload)}"
         if status in (401, 403):
-            raise EstfeedAuthError(detail)
+            # The granted scope tells a wrong kind of key from a refused good one.
+            raise EstfeedAuthError(f"{detail} (token scope: {self._token_scope})")
         if status == 429:
             raise EstfeedRateLimitError(detail)
         raise EstfeedAPIError(detail)
@@ -354,6 +360,7 @@ class EstfeedClient:
                     raise ValueError("Invalid token or expiry")
             except (KeyError, TypeError, ValueError, AttributeError) as err:
                 raise EstfeedAPIError("Invalid token response") from err
+            self._token_scope = error_detail(payload.get("scope") or "none")
             return token, now_monotonic + expires_in
 
 
