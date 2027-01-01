@@ -246,13 +246,20 @@ async def test_401_with_empty_body_reports_header_reason(client, headers, expect
     with aioresponses() as mocked:
         mocked.post(
             KEYCLOAK_TOKEN_URL,
-            payload={"access_token": "t", "expires_in": 300, "token_type": "Bearer"},
+            payload={
+                "access_token": "secret-token",
+                "expires_in": 300,
+                "token_type": "Bearer",
+                "scope": "read:metering-data profile",
+            },
         )
         mocked.get(
             "https://estfeed.elering.ee/api/public/v1/x", status=401, body="", headers=headers
         )
-        with pytest.raises(EstfeedAuthError, match=expected):
+        with pytest.raises(EstfeedAuthError, match=expected) as err:
             await client._request_json("GET", "/api/public/v1/x")
+    assert "token scope: read:metering-data profile" in str(err.value)
+    assert "secret-token" not in str(err.value)
 
 
 async def test_429_raises_rate_limit(client):

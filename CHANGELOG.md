@@ -2,12 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.1] - 2027-01-01
 
 ### Fixed
 
 - **Setup pointed to a portal that does not exist.** Customer API keys are created at [estfeed.elering.ee](https://estfeed.elering.ee/) under *Konto ja seaded → API võtme loomine*. The setup texts and README linked to `kliendiportaal.elering.ee` and wrongly called `estfeed.elering.ee` the Datahub portal, which is `datahub.elering.ee`.
-- When Elering refuses a key, the log now shows the reason from the `WWW-Authenticate` header instead of `401: None`.
+- When Elering refuses a key, the log now shows the reason from the `WWW-Authenticate` header and the permissions (scope) of the login token, instead of `401: None`.
 
 ## [0.5.0] - 2026-12-20
 
